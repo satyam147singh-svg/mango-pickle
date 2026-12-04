@@ -1,5 +1,9 @@
 import './styles/main.css';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface FrameManifest {
   process: { count: number; width: number; height: number; pattern: string };
@@ -38,6 +42,123 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error(`Failed to load ${src}`));
     img.src = src;
   });
+}
+
+function renderMangoTree(): string {
+  // Reuses the exact realistic hero-banner mango sprites positioned over the tree's branches.
+  // Each mango detaches on scroll and settles near the base of the trunk (groundPct ~ 85..89%).
+  const treeMangoes = [
+    {
+      src: 'assets/mango-sprite-3.png',
+      leftPct: 24,
+      topPct: 43,
+      groundPct: 81.5,
+      driftX: -0.025,
+      initRot: -4,
+      fallRot: -26,
+      delay: 0.0,
+      duration: 0.84,
+    },
+    {
+      src: 'assets/mango-sprite-2.png',
+      leftPct: 34,
+      topPct: 33,
+      groundPct: 82.5,
+      driftX: 0.02,
+      initRot: -28,
+      fallRot: 24,
+      delay: 0.06,
+      duration: 0.88,
+    },
+    {
+      src: 'assets/mango-sprite-1.png',
+      leftPct: 46,
+      topPct: 27,
+      groundPct: 80.5,
+      driftX: -0.015,
+      initRot: 112,
+      fallRot: -22,
+      delay: 0.03,
+      duration: 0.92,
+    },
+    {
+      src: 'assets/mango-sprite-3.png',
+      leftPct: 58,
+      topPct: 31,
+      groundPct: 83.0,
+      driftX: 0.025,
+      initRot: 5,
+      fallRot: 30,
+      delay: 0.1,
+      duration: 0.82,
+    },
+    {
+      src: 'assets/mango-sprite-2.png',
+      leftPct: 70,
+      topPct: 42,
+      groundPct: 81.5,
+      driftX: -0.03,
+      initRot: -24,
+      fallRot: -28,
+      delay: 0.14,
+      duration: 0.78,
+    },
+    {
+      src: 'assets/mango-sprite-3.png',
+      leftPct: 29,
+      topPct: 54,
+      groundPct: 83.5,
+      driftX: 0.03,
+      initRot: 2,
+      fallRot: 20,
+      delay: 0.08,
+      duration: 0.74,
+    },
+    {
+      src: 'assets/mango-sprite-1.png',
+      leftPct: 62,
+      topPct: 50,
+      groundPct: 82.0,
+      driftX: -0.02,
+      initRot: 118,
+      fallRot: 26,
+      delay: 0.17,
+      duration: 0.72,
+    },
+  ];
+
+  return `
+    <div class="tree-visual-box" id="tree-visual-box">
+      <div class="tree-ground-shadow" aria-hidden="true"></div>
+      <img
+        class="mango-tree-img"
+        src="${assetUrl('assets/mango-tree.webp')}"
+        alt="South Indian mango tree"
+        loading="lazy"
+      />
+      ${treeMangoes
+        .map(
+          (m) => `
+          <img
+            class="tree-mango-sprite"
+            src="${assetUrl(m.src)}"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            style="left: ${m.leftPct}%; top: ${m.topPct}%;"
+            data-top-pct="${m.topPct}"
+            data-ground-pct="${m.groundPct}"
+            data-drift-x="${m.driftX}"
+            data-init-rot="${m.initRot}"
+            data-fall-rot="${m.fallRot}"
+            data-delay="${m.delay}"
+            data-duration="${m.duration}"
+          />
+        `
+        )
+        .join('')}
+    </div>
+  `;
 }
 
 function renderTemplate(): string {
@@ -192,6 +313,49 @@ function renderTemplate(): string {
             </div>
 
             <p class="order-toast" id="order-toast" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: MANGO TREE & INQUIRY FORM (CHILLI RED) -->
+      <section class="inquiry-section" id="inquiry" aria-label="Mango Tree and Inquiry Form">
+        <div class="inquiry-inner">
+          <div class="tree-stage">
+            ${renderMangoTree()}
+          </div>
+
+          <div class="inquiry-form-card" id="inquiry-form-card">
+            <span class="eyebrow">Orchard to Kitchen</span>
+            <h2 class="inquiry-heading">Bulk &amp; Batch Inquiries</h2>
+            <p class="inquiry-sub">
+              Planning festive gifting, wholesale crates, or custom spice batches? Write to our Guntur kitchen.
+            </p>
+
+            <form class="inquiry-form" id="inquiry-form" novalidate>
+              <div class="inquiry-row">
+                <div class="inquiry-field" data-field="name">
+                  <label for="inq-name">Name</label>
+                  <input id="inq-name" name="name" type="text" placeholder="Your full name" autocomplete="name" required />
+                </div>
+                <div class="inquiry-field" data-field="phone">
+                  <label for="inq-phone">Phone</label>
+                  <input id="inq-phone" name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" required />
+                </div>
+              </div>
+
+              <div class="inquiry-field" data-field="email">
+                <label for="inq-email">Email</label>
+                <input id="inq-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+
+              <div class="inquiry-field" data-field="message">
+                <label for="inq-message">Message</label>
+                <textarea id="inq-message" name="message" rows="3" placeholder="Tell us your pack size, quantity, or delivery city..." required></textarea>
+              </div>
+
+              <button type="submit" class="order-submit-btn inquiry-submit-btn">Send inquiry</button>
+              <p class="inquiry-status" id="inquiry-status" role="status" aria-live="polite"></p>
+            </form>
           </div>
         </div>
       </section>
@@ -409,19 +573,33 @@ async function init(): Promise<void> {
     return 1 - Math.sin(b * Math.PI) * 0.11 * (1 - b * 0.4);
   }
 
+  /**
+   * Keep the crate positioned slightly lower in the banner across all viewports
+   * so the "Mango Pickle" title sits clearly above it with a comfortable gap.
+   */
+  function getIntroCrateLayout(cw: number, ch: number): { scale: number; offsetYRatio: number } {
+    const cssW = cw / Math.max(1, window.devicePixelRatio || 1);
+    const cssH = ch / Math.max(1, window.devicePixelRatio || 1);
+    if (cssH <= 540) {
+      return { scale: 0.72, offsetYRatio: 0.14 };
+    }
+    if (cssW <= 640) {
+      return { scale: 0.98, offsetYRatio: 0.08 };
+    }
+    if (cssW <= 1024) {
+      return { scale: 0.86, offsetYRatio: 0.12 };
+    }
+    return { scale: 0.78, offsetYRatio: 0.14 };
+  }
+
   // Draw final settled state of intro
   function drawIntroFinal(): void {
     const { w, h } = syncCanvasSize(introBgCanvas);
     syncCanvasSize(introFgCanvas);
-    drawSeamlessContain(bgCtx, crateFilled, w, h, CREAM_HEX, 1, 0.03);
+    const { scale, offsetYRatio } = getIntroCrateLayout(w, h);
+    const rect = drawSeamlessContain(bgCtx, crateFilled, w, h, CREAM_HEX, scale, offsetYRatio);
     fgCtx.clearRect(0, 0, w, h);
-    const imgAspect = crateFilledFg.naturalWidth / Math.max(1, crateFilledFg.naturalHeight);
-    const canvasAspect = w / Math.max(1, h);
-    const dw = canvasAspect > imgAspect ? h * imgAspect : w;
-    const dh = canvasAspect > imgAspect ? h : w / imgAspect;
-    const dx = (w - dw) * 0.5;
-    const dy = (h - dh) * 0.5 + h * 0.03;
-    fgCtx.drawImage(crateFilledFg, dx, dy, dw, dh);
+    fgCtx.drawImage(crateFilledFg, rect.dx, rect.dy, rect.dw, rect.dh);
   }
 
   // Later scenes state (lazy loaded AFTER intro completes)
@@ -595,6 +773,91 @@ async function init(): Promise<void> {
     }
   }
 
+  function setupInquiryScrollAnimations(): void {
+    const inquirySection = document.getElementById('inquiry');
+    const treeBox = document.getElementById('tree-visual-box');
+    const formCard = document.getElementById('inquiry-form-card');
+    const mangoes = Array.from(document.querySelectorAll<HTMLImageElement>('.tree-mango-sprite'));
+    if (!inquirySection || !treeBox || !formCard || mangoes.length === 0) return;
+
+    // Place each realistic mango at its starting branch orientation
+    mangoes.forEach((m) => {
+      const initRot = Number(m.dataset.initRot || 0);
+      gsap.set(m, { x: 0, y: 0, rotation: initRot, force3D: true });
+    });
+
+    if (reducedMotion) {
+      // Respect reduced motion: settle mangoes on the ground near the tree base and show form immediately
+      mangoes.forEach((m) => {
+        const topPct = Number(m.dataset.topPct || 40);
+        const groundPct = Number(m.dataset.groundPct || 87);
+        const driftX = Number(m.dataset.driftX || 0);
+        const initRot = Number(m.dataset.initRot || 0);
+        const fallRot = Number(m.dataset.fallRot || 0);
+        gsap.set(m, {
+          x: driftX * treeBox.clientWidth,
+          y: ((groundPct - topPct) / 100) * treeBox.clientHeight,
+          rotation: initRot + fallRot,
+          force3D: true,
+        });
+      });
+      gsap.set(formCard, { y: 0, opacity: 1 });
+      return;
+    }
+
+    // Scrubbed mango drop: detaches from tree branches and settles near the base of the tree
+    const treeTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: inquirySection,
+        start: 'top 65%',
+        end: 'bottom 92%',
+        scrub: 0.65,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    mangoes.forEach((m) => {
+      const topPct = Number(m.dataset.topPct || 40);
+      const groundPct = Number(m.dataset.groundPct || 87);
+      const driftX = Number(m.dataset.driftX || 0);
+      const initRot = Number(m.dataset.initRot || 0);
+      const fallRot = Number(m.dataset.fallRot || 0);
+      const delay = Number(m.dataset.delay || 0);
+      const duration = Number(m.dataset.duration || 0.84);
+
+      treeTl.to(
+        m,
+        {
+          x: () => driftX * treeBox.clientWidth,
+          y: () => ((groundPct - topPct) / 100) * treeBox.clientHeight,
+          rotation: initRot + fallRot,
+          ease: 'power1.in',
+          duration,
+          force3D: true,
+        },
+        delay
+      );
+    });
+
+    // Inquiry form slides up smoothly from bottom to top with fade-in
+    gsap.fromTo(
+      formCard,
+      { y: 48, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.85,
+        ease: 'power3.out',
+        force3D: true,
+        scrollTrigger: {
+          trigger: inquirySection,
+          start: 'top 76%',
+          toggleActions: 'play none none reverse',
+        },
+      }
+    );
+  }
+
   function unlockScrollAndStartLenis(): void {
     document.documentElement.classList.remove('intro-locked');
     document.body.classList.remove('intro-locked');
@@ -608,14 +871,20 @@ async function init(): Promise<void> {
         smoothWheel: true,
       });
 
-      lenis.on('scroll', () => updateNavAndScroll());
+      lenis.on('scroll', () => {
+        ScrollTrigger.update();
+        updateNavAndScroll();
+      });
 
-      const raf = (time: number) => {
-        lenis?.raf(time);
-        requestAnimationFrame(raf);
-      };
-      requestAnimationFrame(raf);
+      // Keep Lenis and GSAP ScrollTrigger locked to the same 60fps ticker
+      gsap.ticker.add((time) => {
+        lenis?.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
     }
+
+    setupInquiryScrollAnimations();
+    ScrollTrigger.refresh();
 
     // Load Section 2 & Section 3 frames only AFTER intro completes
     void loadLaterScenes();
@@ -625,7 +894,7 @@ async function init(): Promise<void> {
   if (reducedMotion) {
     drawIntroFinal();
     introTitle.style.opacity = '1';
-    introTitle.style.transform = 'translateY(0)';
+    introTitle.style.transform = 'translate3d(0, 0, 0)';
     unlockScrollAndStartLenis();
   } else {
     const INTRO_DURATION_MS = 2850;
@@ -636,15 +905,17 @@ async function init(): Promise<void> {
       const elapsedSec = (now - startTime) / 1000;
       const { w, h } = syncCanvasSize(introBgCanvas);
       syncCanvasSize(introFgCanvas);
+      const { scale: targetScale, offsetYRatio } = getIntroCrateLayout(w, h);
 
       // 1. Close-up slotted crate pulls back to empty crate on cream (0.0s -> 1.05s)
       if (elapsedSec < 1.12) {
         const pullT = easeOutCubic(elapsedSec / 1.05);
         const closeupAlpha = 1 - smoothstep(0.32, 0.92, elapsedSec);
 
-        // Draw empty crate scaling down smoothly from slightly closer
-        const crateScale = lerp(1.38, 1.0, pullT);
-        drawSeamlessContain(bgCtx, crateEmpty, w, h, CREAM_HEX, crateScale, 0.03);
+        // Draw empty crate scaling down smoothly into its slightly lower resting spot
+        const crateScale = lerp(1.32, targetScale, pullT);
+        const crateOffset = lerp(0.04, offsetYRatio, pullT);
+        drawSeamlessContain(bgCtx, crateEmpty, w, h, CREAM_HEX, crateScale, crateOffset);
 
         if (closeupAlpha > 0.01) {
           bgCtx.save();
@@ -655,7 +926,7 @@ async function init(): Promise<void> {
       } else {
         // After pull-back: base crate transitions smoothly from empty -> filled
         const settleMix = smoothstep(1.95, 2.30, elapsedSec);
-        const rect = drawSeamlessContain(bgCtx, crateEmpty, w, h, CREAM_HEX, 1, 0.03);
+        const rect = drawSeamlessContain(bgCtx, crateEmpty, w, h, CREAM_HEX, targetScale, offsetYRatio);
         if (settleMix > 0.01) {
           bgCtx.save();
           bgCtx.globalAlpha = settleMix;
@@ -702,10 +973,10 @@ async function init(): Promise<void> {
         }
       }
 
-      // 3. Huge "Mango Pickle" title rises from behind the crate (2.00s -> 2.80s)
+      // 3. Smooth fade + slide-up for "Mango Pickle" title right above the crate after mangoes land (1.98s -> 2.80s)
       const titleT = easeOutCubic(clamp((elapsedSec - 1.98) / 0.82));
-      introTitle.style.opacity = `${clamp(titleT * 1.45)}`;
-      introTitle.style.transform = `translateY(${lerp(115, 0, titleT).toFixed(2)}px)`;
+      introTitle.style.opacity = `${clamp(titleT * 1.25).toFixed(3)}`;
+      introTitle.style.transform = `translate3d(0, ${lerp(32, 0, titleT).toFixed(2)}px, 0)`;
 
       if (now - startTime < INTRO_DURATION_MS) {
         requestAnimationFrame(tickIntro);
@@ -713,7 +984,7 @@ async function init(): Promise<void> {
         introDone = true;
         drawIntroFinal();
         introTitle.style.opacity = '1';
-        introTitle.style.transform = 'translateY(0)';
+        introTitle.style.transform = 'translate3d(0, 0, 0)';
         unlockScrollAndStartLenis();
       }
     };
@@ -805,12 +1076,56 @@ async function init(): Promise<void> {
     }, 4500);
   });
 
+  // Inquiry form validation & submission
+  const inquiryForm = document.getElementById('inquiry-form') as HTMLFormElement | null;
+  const inquiryStatus = document.getElementById('inquiry-status') as HTMLElement | null;
+  if (inquiryForm && inquiryStatus) {
+    const nameInput = document.getElementById('inq-name') as HTMLInputElement;
+    const emailInput = document.getElementById('inq-email') as HTMLInputElement;
+    const phoneInput = document.getElementById('inq-phone') as HTMLInputElement;
+    const msgInput = document.getElementById('inq-message') as HTMLTextAreaElement;
+
+    inquiryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      inquiryForm.querySelectorAll('.has-error').forEach((el) => el.classList.remove('has-error'));
+
+      const nameVal = nameInput.value.trim();
+      const emailVal = emailInput.value.trim();
+      const phoneDigits = phoneInput.value.replace(/\D/g, '');
+      const msgVal = msgInput.value.trim();
+
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+      const invalidField =
+        nameVal.length < 2
+          ? { key: 'name', msg: 'Please enter your name (at least 2 characters).' }
+          : phoneDigits.length < 7
+            ? { key: 'phone', msg: 'Please enter a valid phone number.' }
+            : !emailOk
+              ? { key: 'email', msg: 'Please enter a valid email address.' }
+              : msgVal.length < 5
+                ? { key: 'message', msg: 'Please enter a short message (at least 5 characters).' }
+                : null;
+
+      if (invalidField) {
+        inquiryForm.querySelector(`[data-field="${invalidField.key}"]`)?.classList.add('has-error');
+        inquiryStatus.textContent = invalidField.msg;
+        inquiryStatus.classList.add('is-visible');
+        return;
+      }
+
+      inquiryStatus.textContent = `Thank you, ${nameVal}! Your inquiry has been received by our Guntur kitchen.`;
+      inquiryStatus.classList.add('is-visible');
+      inquiryForm.reset();
+    });
+  }
+
   // Resize + native scroll listeners (native fallback ensures scroll works even before Lenis or with reduced motion)
   window.addEventListener('scroll', () => updateNavAndScroll(), { passive: true });
   window.addEventListener('resize', () => {
     if (document.body.classList.contains('intro-locked') === false) {
       drawIntroFinal();
     }
+    ScrollTrigger.refresh();
     updateNavAndScroll(true);
   });
 

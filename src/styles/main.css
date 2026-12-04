@@ -223,26 +223,25 @@ a {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  z-index: 2;
-  padding: 0 clamp(16px, 4vw, 48px);
-  /* Positioned so upper half of "Mango Pickle" reads cleanly above the mangoes while lower half tucks behind them */
-  transform: translateY(-16%);
+  z-index: 4;
+  padding: calc(var(--nav-height) + clamp(14px, 4.8vh, 52px)) clamp(16px, 4vw, 48px) 0;
+  pointer-events: none;
 }
 
 .intro-title {
   font-family: var(--font-display);
   font-variation-settings: 'SOFT' 100, 'opsz' 144;
   font-weight: 800;
-  font-size: clamp(3.4rem, 12.2vw, 11.8rem);
-  line-height: 0.9;
+  font-size: clamp(2.85rem, 9.2vw, 8.2rem);
+  line-height: 0.94;
   letter-spacing: -0.03em;
   color: var(--red);
   text-align: center;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(115px);
+  transform: translate3d(0, 32px, 0);
   will-change: transform, opacity;
 }
 
@@ -757,6 +756,193 @@ a {
 }
 
 /* =========================================================
+   SECTION 4: MANGO TREE & INQUIRY FORM (CHILLI RED)
+   ========================================================= */
+.inquiry-section {
+  position: relative;
+  width: 100%;
+  background-color: var(--red);
+  color: var(--cream);
+  padding: clamp(64px, 10vh, 120px) clamp(20px, 4vw, 64px);
+  border-top: 1px solid rgba(255, 243, 223, 0.16);
+}
+
+.inquiry-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.tree-stage {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tree-visual-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.tree-ground-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5%;
+  width: 52%;
+  height: 7%;
+  transform: translate3d(-50%, 0, 0);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(64, 6, 8, 0.56) 0%, rgba(64, 6, 8, 0) 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mango-tree-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tree-mango-sprite {
+  position: absolute;
+  z-index: 3;
+  width: 9.2%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 50% 15%;
+  will-change: transform;
+  filter: drop-shadow(0 4px 6px rgba(48, 5, 7, 0.36));
+}
+
+.inquiry-form-card {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background-color: rgba(135, 14, 18, 0.42);
+  border: 1.5px solid rgba(255, 243, 223, 0.22);
+  border-radius: 24px;
+  padding: clamp(24px, 3.6vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  will-change: transform, opacity;
+}
+
+.inquiry-heading {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'opsz' 96;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+}
+
+.inquiry-sub {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--cream-soft);
+}
+
+.inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.inquiry-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.inquiry-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inquiry-field label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 243, 223, 0.82);
+}
+
+.inquiry-field input,
+.inquiry-field textarea {
+  width: 100%;
+  background-color: rgba(255, 243, 223, 0.08);
+  border: 1.5px solid rgba(255, 243, 223, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--cream);
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.inquiry-field textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.inquiry-field input::placeholder,
+.inquiry-field textarea::placeholder {
+  color: rgba(255, 243, 223, 0.45);
+}
+
+.inquiry-field input:focus,
+.inquiry-field textarea:focus {
+  border-color: var(--turmeric);
+  background-color: rgba(255, 243, 223, 0.13);
+}
+
+.inquiry-field.has-error input,
+.inquiry-field.has-error textarea {
+  border-color: var(--turmeric);
+}
+
+.inquiry-submit-btn {
+  margin-top: 4px;
+  width: 100%;
+}
+
+.inquiry-status {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  min-height: 1.3em;
+  color: var(--turmeric);
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.inquiry-status.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* =========================================================
    FOOTER / CONTACT (WARM CREAM)
    ========================================================= */
 .site-footer {
@@ -877,6 +1063,15 @@ a {
   .footer-inner {
     grid-template-columns: 1fr;
   }
+
+  .inquiry-inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .tree-stage {
+    max-width: 420px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -890,32 +1085,42 @@ a {
   }
 
   .nav-links {
-    gap: 14px;
+    gap: 10px;
   }
 
   .nav-links a {
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
   }
 
   .nav-order-btn {
-    padding: 8px 14px;
-    font-size: 0.68rem;
+    padding: 7px 12px;
+    font-size: 0.62rem;
+    white-space: nowrap;
   }
 
   .intro-title-layer {
-    transform: translateY(-16%);
+    padding-top: calc(var(--nav-height) + clamp(28px, 10vh, 88px));
   }
 
   .intro-title {
-    font-size: clamp(3rem, 13.5vw, 5.2rem);
+    font-size: clamp(2.55rem, 11.8vw, 4.4rem);
+  }
+
+  .inquiry-row {
+    grid-template-columns: 1fr;
   }
 
   .intro-meta {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-    padding-bottom: 52px;
+    gap: 8px;
+    padding-bottom: 72px;
+  }
+
+  .scroll-cue {
+    bottom: 12px;
   }
 
   .process-sticky {
@@ -961,7 +1166,11 @@ a {
 
 @media (max-height: 540px) and (orientation: landscape) {
   .intro-title-layer {
-    transform: translateY(-10%);
+    padding-top: calc(var(--nav-height) + 6px);
+  }
+
+  .intro-title {
+    font-size: clamp(2.1rem, 6.2vw, 3.8rem);
   }
 
   .shop-sticky {
@@ -1017,5 +1226,10 @@ a {
     position: relative !important;
     height: auto !important;
     min-height: 92dvh;
+  }
+
+  .inquiry-form-card {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
