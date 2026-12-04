@@ -1,0 +1,14 @@
+{
+  "process": {
+    "count": 96,
+    "width": 1280,
+    "height": 720,
+    "pattern": "/frames/process/{index}.webp"
+  },
+  "jar": {
+    "count": 72,
+    "width": 672,
+    "height": 900,
+    "pattern": "/frames/jar/{index}.webp"
+  }
+}
