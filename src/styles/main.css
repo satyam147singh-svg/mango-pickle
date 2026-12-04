@@ -946,6 +946,7 @@ a {
    FOOTER / CONTACT (WARM CREAM)
    ========================================================= */
 .site-footer {
+  position: relative;
   background-color: var(--cream);
   color: var(--red);
   min-height: 52dvh;
@@ -1027,6 +1028,29 @@ a {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.75;
+}
+
+/* =========================================================
+   SCROLL-DRIVEN FALLING MANGO (FIXED OVERLAY)
+   ========================================================= */
+.scroll-fall-mango {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 68px;
+  height: auto;
+  z-index: 48;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 8px 14px rgba(48, 6, 8, 0.28));
+}
+
+@media (max-width: 768px) {
+  .scroll-fall-mango {
+    width: 50px;
+  }
 }
 
 /* =========================================================
@@ -1231,5 +1255,15 @@ a {
   .inquiry-form-card {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .scroll-fall-mango {
+    position: absolute;
+    top: auto;
+    left: auto;
+    right: clamp(20px, 6vw, 88px);
+    bottom: clamp(72px, 14vh, 118px);
+    opacity: 1 !important;
+    transform: rotate(8deg) !important;
   }
 }

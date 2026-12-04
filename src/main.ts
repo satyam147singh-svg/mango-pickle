@@ -396,6 +396,14 @@ function renderTemplate(): string {
         <span>Small-batch raw mango pickle</span>
       </div>
     </footer>
+
+    <img
+      class="scroll-fall-mango"
+      id="scroll-fall-mango"
+      src="${assetUrl('assets/mango-sprite-2.png')}"
+      alt=""
+      aria-hidden="true"
+    />
   `;
 }
 
@@ -858,6 +866,140 @@ async function init(): Promise<void> {
     );
   }
 
+  /**
+   * Single realistic mango that emerges from the hero crate as scrolling begins,
+   * sways and rotates naturally through the page (GSAP ScrollTrigger scrub: 1),
+   * and settles on the right side of the footer with a soft landing bounce.
+   */
+  function setupPageFallingMango(): void {
+    const fallMango = document.getElementById('scroll-fall-mango') as HTMLImageElement | null;
+    if (!fallMango) return;
+
+    if (reducedMotion) {
+      // Static placement inside footer under prefers-reduced-motion
+      contactFooter.appendChild(fallMango);
+      return;
+    }
+
+    const getMetrics = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const mangoW = fallMango.getBoundingClientRect().width || (vw <= 768 ? 50 : 68);
+      const mangoH = mangoW * 1.29;
+      const { offsetYRatio } = getIntroCrateLayout(vw, vh);
+
+      const startX = (vw - mangoW) * 0.5;
+      const startY = vh * (0.5 + offsetYRatio) - mangoH * 0.35;
+
+      const footerInnerRight =
+        vw > 1280 ? (vw + 1280) * 0.5 - 56 : vw - Math.min(56, Math.max(20, vw * 0.04));
+      const endX = Math.max(16, footerInnerRight - mangoW - (vw > 900 ? 18 : 4));
+      const footerH = contactFooter.offsetHeight || vh * 0.52;
+      const endY = vh - Math.min(footerH * 0.34, 148) - mangoH * 0.55;
+      const swayAmp = vw <= 640 ? 18 : 34;
+
+      return { startX, startY, endX, endY, swayAmp };
+    };
+
+    const initial = getMetrics();
+    gsap.set(fallMango, {
+      x: initial.startX,
+      y: initial.startY,
+      rotation: -24,
+      scale: 0.72,
+      opacity: 0,
+      force3D: true,
+    });
+
+    const pageFallTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: document.documentElement,
+        start: 'top top',
+        end: () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    pageFallTl
+      .to(fallMango, {
+        x: () => getMetrics().startX,
+        y: () => getMetrics().startY - 26,
+        opacity: 1,
+        scale: 1,
+        rotation: -14,
+        duration: 0.05,
+        ease: 'power2.out',
+        force3D: true,
+      })
+      .to(fallMango, {
+        x: () => {
+          const m = getMetrics();
+          return lerp(m.startX, m.endX, 0.22) + m.swayAmp;
+        },
+        y: () => {
+          const m = getMetrics();
+          return lerp(m.startY, m.endY, 0.24);
+        },
+        rotation: 12,
+        duration: 0.20,
+        ease: 'sine.inOut',
+        force3D: true,
+      })
+      .to(fallMango, {
+        x: () => {
+          const m = getMetrics();
+          return lerp(m.startX, m.endX, 0.46) - m.swayAmp * 0.85;
+        },
+        y: () => {
+          const m = getMetrics();
+          return lerp(m.startY, m.endY, 0.48);
+        },
+        rotation: -16,
+        duration: 0.23,
+        ease: 'sine.inOut',
+        force3D: true,
+      })
+      .to(fallMango, {
+        x: () => {
+          const m = getMetrics();
+          return lerp(m.startX, m.endX, 0.72) + m.swayAmp * 0.75;
+        },
+        y: () => {
+          const m = getMetrics();
+          return lerp(m.startY, m.endY, 0.72);
+        },
+        rotation: 14,
+        duration: 0.22,
+        ease: 'sine.inOut',
+        force3D: true,
+      })
+      .to(fallMango, {
+        x: () => getMetrics().endX,
+        y: () => getMetrics().endY,
+        rotation: -6,
+        duration: 0.21,
+        ease: 'power2.in',
+        force3D: true,
+      })
+      .to(fallMango, {
+        x: () => getMetrics().endX,
+        y: () => getMetrics().endY - 12,
+        rotation: 2,
+        duration: 0.05,
+        ease: 'power1.out',
+        force3D: true,
+      })
+      .to(fallMango, {
+        x: () => getMetrics().endX,
+        y: () => getMetrics().endY,
+        rotation: 8,
+        duration: 0.04,
+        ease: 'power2.in',
+        force3D: true,
+      });
+  }
+
   function unlockScrollAndStartLenis(): void {
     document.documentElement.classList.remove('intro-locked');
     document.body.classList.remove('intro-locked');
@@ -884,6 +1026,7 @@ async function init(): Promise<void> {
     }
 
     setupInquiryScrollAnimations();
+    setupPageFallingMango();
     ScrollTrigger.refresh();
 
     // Load Section 2 & Section 3 frames only AFTER intro completes
