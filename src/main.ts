@@ -160,8 +160,7 @@ function renderTemplate(): string {
             <span class="eyebrow">Small-batch Avakaya</span>
             <h2 class="order-title">Guntur Raw Mango Pickle</h2>
             <p class="order-desc">
-              Crisp skin-on green mangoes cured in sun-dried Guntur chilli,<br />
-              crushed mustard, sea salt, and cold-pressed sesame oil.
+              Crisp skin-on green mangoes cured in sun-dried Guntur chilli, crushed mustard, sea salt, and cold-pressed sesame oil.
             </p>
 
             <div class="size-cards" role="group" aria-label="Select jar weight">
